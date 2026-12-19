@@ -57,10 +57,10 @@ client returns API errors instead of throwing them, so tests can check failures 
 the site means a change in one place.
 
 **Past launch days as test data.** Today's ranking changes constantly. A finished day
-should not.
+should not. Only the homepage tests use live data.
 
 **API data to check the website.** The ranking test compares the top five on the page with
-the API, so no product names are hard-coded.
+the API, so its product names aren't hard-coded.
 
 **Browser tests run manually in CI.** API tests run on every pull request and push to
 `main`. The browser tests visit a live site I don't own, so someone has to start them.

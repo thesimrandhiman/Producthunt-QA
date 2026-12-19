@@ -1,0 +1,19 @@
+{
+  "name": "product-hunt-qa",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test:api": "bun test --timeout 35000",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/bun": "latest",
+    "@types/node": "^26.6.12"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

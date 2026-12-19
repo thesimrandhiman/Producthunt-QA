@@ -1,0 +1,3 @@
+[test]
+# Keeps "bun test" away from the Playwright specs in tests/e2e.
+root = "./tests/api"

@@ -1,0 +1,52 @@
+name: E2E tests
+
+# Started by hand only. These tests visit a live site that we don't own, and its
+# terms restrict automated use, so they must not run on every push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-hunt-token
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps --no-shell chromium
+
+      - name: Run E2E tests
+        shell: bash # Turns on pipefail, so a test failure still fails this step.
+        run: bun run test:e2e | tee e2e.log
+        env:
+          PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
+
+      # A green run can contain skipped tests, so show the counts on the run page.
+      - name: Show results, including skipped tests
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo 'Skipped tests were blocked by Cloudflare and checked nothing.'
+            echo '```'
+            tail -n 20 e2e.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

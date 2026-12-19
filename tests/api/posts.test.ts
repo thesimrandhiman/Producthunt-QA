@@ -5,6 +5,7 @@ interface Post {
   id: string;
   name: string;
   votesCount: number;
+  createdAt: string;
 }
 
 interface PostsData {
@@ -34,14 +35,14 @@ const POSTS_QUERY = `
       postedBefore: $postedBefore
     ) {
       pageInfo { hasNextPage endCursor }
-      edges { node { id name votesCount } }
+      edges { node { id name votesCount createdAt } }
     }
   }
 `;
 
 const POST_QUERY = `
   query Post($id: ID!) {
-    post(id: $id) { id name votesCount }
+    post(id: $id) { id name votesCount createdAt }
   }
 `;
 
@@ -64,6 +65,14 @@ async function fetchPosts(variables: Record<string, unknown>) {
 
   const { edges, pageInfo } = body.data.posts;
   return { posts: edges.map((edge) => edge.node), pageInfo };
+}
+
+/** Without this, an ignored date filter would go unnoticed. */
+function expectFromPastMonth(posts: Post[]) {
+  for (const { createdAt } of posts) {
+    expect(createdAt >= PAST_MONTH.postedAfter).toBe(true);
+    expect(createdAt < PAST_MONTH.postedBefore).toBe(true);
+  }
 }
 
 describe('Posts', () => {
@@ -93,6 +102,7 @@ describe('Posts', () => {
 
     const ids = (posts: Post[]) => posts.map((post) => post.id);
     expect(all.posts).toHaveLength(6);
+    expectFromPastMonth(all.posts);
     expect([...ids(page1.posts), ...ids(page2.posts)]).toEqual(ids(all.posts));
   });
 
@@ -105,6 +115,7 @@ describe('Posts', () => {
 
     const votes = posts.map((post) => post.votesCount);
     expect(votes).toHaveLength(10);
+    expectFromPastMonth(posts);
     expect(votes).toEqual([...votes].sort((a, b) => b - a));
   });
 });

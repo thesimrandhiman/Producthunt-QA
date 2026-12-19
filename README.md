@@ -36,12 +36,12 @@ so check the skipped count before trusting a green run.
 One browser test is marked as an expected failure because it covers a known bug (F1). It
 will start failing when the bug is fixed.
 
-The API allows about six full runs every 15 minutes. After that, tests fail with a
+The API allows about five full runs every 15 minutes. After that, tests fail with a
 message saying when the limit resets.
 
 ## Findings
 
-I found no serious security issues. Two of the [eight findings](docs/findings.md) are
+I found no serious security issues. Two of the [eleven findings](docs/findings.md) are
 rated Medium:
 
 - When a logged-out visitor clicks Upvote, the count goes up even though no vote is saved.
@@ -68,19 +68,22 @@ Both workflows need a `PRODUCT_HUNT_TOKEN` repository secret.
 
 ## Testing a live site responsibly
 
-The tests don't log in, vote or post. They use no stealth plugins or CAPTCHA solvers.
+The tests never log in or post. They click Upvote only while logged out, so no vote is
+submitted. They use no stealth plugins or CAPTCHA solvers.
 
 Cloudflare blocked Playwright's default headless browser, so the tests use its full
 Chromium build, which usually gets through and still identifies itself as automated.
 
 Product Hunt's [terms](https://www.producthunt.com/legal#terms) restrict scraping and
 automated processes, which could include these browser tests. I kept them few and manual.
-To run them regularly, I would ask for permission or a staging environment.
+To run them regularly, I would ask for permission or a staging environment. One test makes
+a single search, although `robots.txt` asks crawlers not to visit search pages.
 
 ## With more time
 
-- Test voting, undoing a vote and other signed-in journeys on a staging site.
+- Test voting, undoing a vote and other signed-in journeys on a staging site. On the live
+  site, automated votes would change real rankings.
 - Check whether the API exposes vote counts while the website hides them.
-- Cover search, mobile layouts and other browsers.
+- Cover topics, mobile layouts and other browsers.
 - Add automated accessibility checks.
 - Validate API responses at runtime.

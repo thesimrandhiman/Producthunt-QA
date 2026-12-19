@@ -38,7 +38,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           {
-            echo 'Skipped tests were blocked by Cloudflare and checked nothing.'
+            echo 'Any skipped tests were blocked by Cloudflare and checked nothing.'
             echo '```'
             tail -n 20 e2e.log
             echo '```'

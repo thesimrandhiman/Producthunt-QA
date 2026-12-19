@@ -27,10 +27,6 @@ test.describe('Voting while logged out', () => {
   });
 
   test('does not show a vote that was never cast', async ({ page }) => {
-    // Known bug F1 in docs/findings.md. Playwright reports this test as failed
-    // once the bug is fixed, which is the reminder to remove this line.
-    test.fail();
-
     const leaderboard = new LeaderboardPage(page);
     const signIn = new SignInWindow(page);
     const { voteButton } = leaderboard.launch(1);
@@ -42,6 +38,10 @@ test.describe('Voting while logged out', () => {
     await signIn.close();
     await expect(signIn.votePrompt).toBeHidden();
 
+    // Known bug F1 in docs/findings.md. Only the check below is expected to fail,
+    // so a problem in the steps above still fails the test. Once the bug is fixed,
+    // Playwright fails this test as a reminder to remove this line.
+    test.fail();
     await expect(voteButton).toHaveText(votesBefore, { timeout: 3_000 });
   });
 });

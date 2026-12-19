@@ -1,26 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
+import { LaunchCard } from './launch-card';
 import { openOrSkip } from './open-or-skip';
-
-/** One launch in the ranking. */
-export class LaunchCard {
-  readonly link: Locator;
-  readonly tagline: Locator;
-  readonly voteButton: Locator;
-  readonly topicLinks: Locator;
-
-  constructor(card: Locator) {
-    this.link = card.getByRole('link', { name: /^\d+\. / });
-    // The tagline has no role or label, so find it by its place after the name.
-    this.tagline = card.locator('span:has(> a[href^="/products/"]) + span');
-    this.voteButton = card.locator('[data-test="vote-button"]');
-    this.topicLinks = card.locator('a[href^="/topics/"]');
-  }
-
-  /** The launch name without its rank, so "1. Floqer" becomes "Floqer". */
-  async name(): Promise<string> {
-    return (await this.link.innerText()).replace(/^\d+\. /, '').trim();
-  }
-}
 
 export class LeaderboardPage {
   readonly heading: Locator;
@@ -41,11 +21,7 @@ export class LeaderboardPage {
 
   /** The launch at a given rank, starting from 1. */
   launch(rank: number): LaunchCard {
-    return new LaunchCard(
-      this.main.locator('section').filter({
-        has: this.page.getByRole('link', { name: new RegExp(`^${rank}\\. `) }),
-      })
-    );
+    return new LaunchCard(this.page, rank);
   }
 
   async chooseDayOfMonth(day: number): Promise<void> {

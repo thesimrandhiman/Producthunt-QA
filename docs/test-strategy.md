@@ -10,7 +10,7 @@ Both rely on votes and rankings being right, so that is where I would spend most
 | 1 | Votes are wrong or misleading | Votes decide who wins the day | E2E: logged-out voting |
 | 2 | Rankings are wrong, or the site and API disagree | Makers and API users rely on them | E2E: site against API. API: vote order |
 | 3 | Private data or actions are exposed | Harms users and trust | API: token checks. Manual: schema and headers |
-| 4 | Visitors can't find launches | Discovery is why they visit | E2E: leaderboards, product pages, topics |
+| 4 | Visitors can't find launches | Discovery is why they visit | E2E: homepage, search, leaderboards, product pages |
 | 5 | API clients get incomplete data | Integrations break silently | API: pagination, lookup, invalid queries |
 
 The biggest gap is signed-in voting: one vote per person, and undoing a vote. It needs test

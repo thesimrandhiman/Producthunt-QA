@@ -4,7 +4,7 @@ export class ProductPage {
   static readonly url = /\/products\/[^/?]+/;
 
   readonly name: Locator;
-  private readonly main: Locator;
+  readonly main: Locator;
 
   constructor(page: Page) {
     this.main = page.getByRole('main');

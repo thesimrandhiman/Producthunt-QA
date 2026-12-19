@@ -1,6 +1,6 @@
 # Exploratory testing and security findings
 
-Product Hunt website and GraphQL API v2, tested on 18 and 19 December 2026.
+Product Hunt website and GraphQL API v2, tested from 18 to 20 December 2026.
 
 I found no serious security issues. The most important bug is F1, where an upvote appears
 to count when it doesn't.
@@ -14,12 +14,16 @@ to count when it doesn't.
 | F5 | Small API queries cost at least 100 points | Low |
 | F6 | Security header and disclosure gaps | Low |
 | F7 | Footer social links have no accessible name | Low |
-| F8 | Vote button and sign-in window are unclear to screen readers | Low |
+| F8 | Voting is hard to use with a keyboard or screen reader | Low |
+| F9 | Impossible leaderboard dates show the wrong ranking | Low |
+| F10 | `aria-label` is misspelled as `area-label` on many buttons | Low |
+| F11 | "Weekly" link goes to the wrong year in late December | Low |
 
 ## Scope
 
 I tested the homepage, leaderboards, logged-out voting, product pages, topics and the
-public API. I did not test search, signed-in features or mobile layouts.
+public API. I tested in a desktop browser and only tried basic search. I did not
+cover signed-in features or mobile layouts.
 
 API testing was limited to read-only queries with my own developer token. I did no load
 testing and did not try to reach other users' private data.
@@ -41,8 +45,9 @@ so the browser tests run in CI only when started manually.
 
 **Expected:** the count stays the same until a vote is accepted.
 
-**Actual:** the count goes up by one (620 to 621) and stays there until the page is
-reloaded. The browser sent no vote request.
+**Actual:** the count goes up by one (620 to 621). It stays up when the visitor moves to
+another day and back, and resets when the page is reloaded. The browser sent no vote
+request.
 
 **Impact:** visitors can leave believing they voted. Makers lose votes and Product Hunt
 loses sign-ups.
@@ -108,13 +113,67 @@ the minimum.
 The X and LinkedIn links in the homepage footer have no text or label, so a screen reader
 can't say where they go. Adding an `aria-label` to each would fix this.
 
-### F8. Vote button and sign-in window are unclear to screen readers (Low)
+### F8. Voting is hard to use with a keyboard or screen reader (Low)
 
 Upvote buttons are announced only as a number, such as "668". The sign-in window has no
 `dialog` role, so it isn't announced as a window.
 
+Keyboard users have a second problem. Pressing Enter on an upvote button opens the sign-in
+window, but focus stays on the page behind it. After 40 presses of Tab, focus had still not
+reached the window.
+
 A label such as "Upvote Floqer, 668 votes" would fix the first. `role="dialog"` and
-`aria-modal="true"` would fix the second.
+`aria-modal="true"` would fix the second. Focus should move into the window when it opens and
+return to the button when it closes.
+
+### F9. Impossible leaderboard dates show the wrong ranking (Low)
+
+**Steps:** open `/leaderboard/daily/2025/2/30`.
+
+**Expected:** a "page not found" message, or a redirect to a real date.
+
+**Actual:** the page loads with HTTP 200 and the heading "March 2, 2025", but the list is not
+that day's ranking. It shows Wordware, Startup Stash and Slack, all numbered 1. The real
+2 March page starts with Chikka. April 31, month 13 and week 60 of 2025 do the same.
+
+**Impact:** a mistyped or badly generated link shows a false ranking under a real date. Each
+of these pages also names itself as the canonical URL, so search engines could index it.
+Future dates and dates before 2013 are handled correctly, with a clear message.
+
+![February 30 page with every product numbered 1](images/f9-impossible-date.png)
+
+### F10. `aria-label` is misspelled as `area-label` on many buttons (Low)
+
+**Steps:** inspect the vote, share and report buttons under a review on `/topics`.
+
+**Actual:** they have `area-label="Share"` instead of `aria-label="Share"`. Browsers ignore
+the misspelled attribute, so icon-only buttons have no name for screen readers. The same
+typo is on the homepage and product pages, where most of the buttons also have visible text.
+
+**Fix:** correct the spelling, and the vote label with it. It says "Unvote" even when the
+visitor hasn't voted, so fixing only the typo would make screen readers announce the wrong
+action.
+
+### F11. "Weekly" link goes to the wrong year in late December (Low)
+
+**Steps**
+
+1. Open `/leaderboard/daily/2025/12/31`.
+2. Click **Weekly**.
+
+**Expected:** the week of December 29, 2025, at `/leaderboard/weekly/2026/1`.
+
+**Actual:** the week of December 30, 2024, at `/leaderboard/weekly/2025/1`. December 29, 2025
+and December 30, 2024 also link to a week one year too early.
+
+**Impact:** visitors see a ranking from a year earlier. It only affects the last days of
+December in some years, so I rated it Low.
+
+**Likely cause:** those days belong to week 1 of the next year, but the link seems to combine
+the correct week number with the calendar year. Early January dates work: January 1, 2023
+links correctly to week 52 of 2022.
+
+![Weekly page showing December 2024 after clicking from December 2025](images/f11-wrong-year.png)
 
 ## Open questions
 
@@ -123,6 +182,9 @@ These need more evidence before they can be called bugs.
 - **Does the API reveal hidden votes?** The homepage hid vote counts in an early capture.
   The API returns them for today's posts, but I only checked after the website was showing
   them too. The two should be compared while the website still hides them.
+- **Is the "All" list meant to be out of order?** On `/leaderboard/daily/2025/11/4/all`, the
+  ranks run 1, 3, 2, 4, 5, 6, 10, 7. It may be sorted by something other than rank, but the
+  page doesn't say so.
 - **Can pages of results overlap?** Cursors are encoded offsets (`MjA` is base64 for `20`),
   so a ranking change between requests could repeat or skip a post. I did not see it happen.
 - **Why did the leaderboard stall?** After one click on "Weekly", the page stayed on the

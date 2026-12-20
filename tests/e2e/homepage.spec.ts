@@ -20,13 +20,16 @@ test.describe('Homepage', () => {
     await expect(new ProductPage(page).main).toContainText(name);
   });
 
-  test('finds a product through search', async ({ page }) => {
-    await new HomePage(page).search('Raycast');
+  test('finds Framer through search and opens its page', async ({ page }) => {
+    await new HomePage(page).search('Framer');
+
+    const framer = new SearchPage(page).result('Framer');
     await expect(page).toHaveURL(SearchPage.url);
+    await expect(framer).toBeVisible();
 
-    await new SearchPage(page).result('Raycast').click();
+    await framer.click();
 
-    await expect(page).toHaveURL(/\/products\/raycast$/);
-    await expect(new ProductPage(page).name).toHaveText('Raycast');
+    await expect(page).toHaveURL(/\/products\/framer$/);
+    await expect(new ProductPage(page).name).toHaveText('Framer');
   });
 });

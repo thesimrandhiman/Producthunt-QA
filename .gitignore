@@ -37,6 +37,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 playwright-report
 test-results
 e2e.log
+api-results.xml
 
 # Saved browser state: may contain session cookies
 playwright/.auth

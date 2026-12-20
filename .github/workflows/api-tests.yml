@@ -26,6 +26,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       # GitHub does not share secrets with pull requests from forks, so this step fails there.
-      - run: bun run test:api
+      - run: bun run test:api --reporter=junit --reporter-outfile=api-results.xml
         env:
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: api-results
+          path: api-results.xml
+          retention-days: 90

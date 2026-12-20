@@ -4,6 +4,12 @@ name: E2E tests
 # terms restrict automated use, so they must not run on every push.
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Where to run. Cloudflare blocks the browser on GitHub's servers.
+        type: choice
+        options: [github, self-hosted]
+        default: github
 
 permissions:
   contents: read
@@ -14,8 +20,12 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # The self-hosted runner is a trusted computer, connected for one job at a time.
+    runs-on: ${{ inputs.runner == 'self-hosted' && 'product-hunt-e2e' || 'ubuntu-latest' }}
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash # Also turns on pipefail, so "| tee" can't hide a test failure.
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -25,10 +35,11 @@ jobs:
         with:
           node-version: 22
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps --no-shell chromium
+      - run: bunx playwright install --no-shell chromium
+      - run: bunx playwright install-deps chromium
+        if: runner.os == 'Linux'
 
       - name: Run E2E tests
-        shell: bash # Turns on pipefail, so a test failure still fails this step.
         run: bun run test:e2e | tee e2e.log
         env:
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}

@@ -1,14 +1,14 @@
 # Product Hunt QA assignment
 
-API and browser tests for [Product Hunt](https://www.producthunt.com), written in
-TypeScript with Bun and Playwright.
+API and browser tests for [Product Hunt](https://www.producthunt.com), written in TypeScript
+with Bun and Playwright.
 
 - [Test strategy](docs/test-strategy.md)
-- [Exploratory and security findings](docs/findings.md)
+- [Exploratory testing and security findings](docs/findings.md)
 
 ## Setup
 
-Requires [Bun](https://bun.com) 1.4+ and Node.js 22, which Playwright runs on.
+You need [Bun](https://bun.com) 1.4 or later and Node.js 22.
 
 ```bash
 bun install
@@ -16,74 +16,66 @@ bunx playwright install --no-shell chromium
 cp .env.example .env
 ```
 
-Create an app in the
-[Product Hunt API dashboard](https://www.producthunt.com/v2/oauth/applications) and paste
-its developer token into `.env`.
+Then create an app in the
+[Product Hunt API dashboard](https://www.producthunt.com/v2/oauth/applications) and paste its
+developer token into `.env`.
 
 ## Running the tests
 
 ```bash
-bun run test:api            # 8 API tests
-bun run test:e2e            # 8 browser tests, headless
-bun run test:e2e:headed     # same tests in a visible browser
-bunx playwright show-report # last browser run, with video and traces
+bun run test:api             # API tests
+bun run test:e2e             # browser tests, headless
+bun run test:e2e:headed      # browser tests in a visible window
+bunx playwright show-report  # last browser run, with video and traces
 bun run typecheck
 ```
 
-Cloudflare sometimes blocks the automated browser. Those tests are skipped with a reason,
-so check the skipped count before trusting a green run.
+There are 8 API tests and 8 browser tests. When reading the results:
 
-One browser test is marked as an expected failure because it covers a known bug (F1). It
-will start failing when the bug is fixed.
-
-The API allows about five full runs every 15 minutes. After that, tests fail with a
-message saying when the limit resets.
+- Cloudflare sometimes blocks the automated browser. Those tests are skipped with a reason, so
+  check the skipped count before trusting a green run.
+- One browser test covers a known bug (F1) and is expected to fail. It shows a cross but counts
+  as passed.
+- The API limit allows about five full runs every 15 minutes.
 
 ## Findings
 
-I found no serious security issues. Two of the [eleven findings](docs/findings.md) are
-rated Medium:
+I found [nine issues](docs/findings.md), none of them a serious security problem. The two most
+important:
 
 - When a logged-out visitor clicks Upvote, the count goes up even though no vote is saved.
-- The API returns at most 20 posts per request, even when asked for 100, and gives no
-  warning.
+- The API returns 20 posts when asked for 100, with no warning.
 
-## Design decisions
+## Architecture decisions
 
-**Bun's test runner and `fetch` for the API tests.** They need no extra dependencies. The
-client returns API errors instead of throwing them, so tests can check failures too.
+- API tests use Bun's test runner and built-in `fetch`, so they need no extra HTTP library.
+- Page objects in `tests/e2e/pages` hold the locators. If the site changes, there is one place
+  to update.
+- Most tests use past launch days, because today's ranking keeps changing.
+- The leaderboard tests compare the website with the API instead of relying on fixed product
+  names.
+- In CI, API tests run on every pull request and every push to `main`. Browser tests are
+  started by hand, because they visit a live site I don't own. Both need a `PRODUCT_HUNT_TOKEN`
+  repository secret.
 
-**Page objects for the browser tests.** Locators live in `tests/e2e/pages`, so a change to
-the site means a change in one place.
-
-**Past launch days as test data.** Today's ranking changes constantly. A finished day
-should not. Only the homepage tests use live data.
-
-**API data to check the website.** The ranking test compares the top five on the page with
-the API, so its product names aren't hard-coded.
-
-**Browser tests run manually in CI.** API tests run on every pull request and push to
-`main`. The browser tests visit a live site I don't own, so someone has to start them.
-Both workflows need a `PRODUCT_HUNT_TOKEN` repository secret.
-
-## Testing a live site responsibly
+## Testing a live site
 
 The tests never log in or post. They click Upvote only while logged out, so no vote is
-submitted. They use no stealth plugins or CAPTCHA solvers.
+submitted.
 
-Cloudflare blocked Playwright's default headless browser, so the tests use its full
-Chromium build, which usually gets through and still identifies itself as automated.
+Cloudflare blocked Playwright's default headless browser, so the tests use its full Chromium
+build, which usually gets through. It still identifies itself as automated, and I used no
+stealth plugins or CAPTCHA solvers.
 
-Product Hunt's [terms](https://www.producthunt.com/legal#terms) restrict scraping and
-automated processes, which could include these browser tests. I kept them few and manual.
-To run them regularly, I would ask for permission or a staging environment. One test makes
-a single search, although `robots.txt` asks crawlers not to visit search pages.
+Product Hunt's [terms](https://www.producthunt.com/legal#terms) restrict scraping and automated
+processes, which could include these tests. `robots.txt` also asks crawlers to avoid search
+pages, and one test makes a single search. To run the tests regularly, I would ask for
+permission or use a staging site.
 
 ## With more time
 
-- Test voting, undoing a vote and other signed-in journeys on a staging site. On the live
-  site, automated votes would change real rankings.
-- Check whether the API exposes vote counts while the website hides them.
+- Test signed-in voting on a staging site.
+- Check whether the API reveals vote counts while the website hides them.
 - Cover topics, mobile layouts and other browsers.
 - Add automated accessibility checks.
 - Validate API responses at runtime.

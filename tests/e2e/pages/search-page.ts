@@ -5,11 +5,11 @@ export class SearchPage {
 
   constructor(private readonly page: Page) {}
 
-  /** The result for a product. Its button text starts with the product name. */
+  /** The result with exactly this product name, so "Framer" doesn't match "Framer Studio". */
   result(name: string): Locator {
     return this.page
       .getByRole('main')
-      .locator('[data-test^="spotlight-result-product-"]')
+      .getByRole('button')
       .filter({ has: this.page.getByText(name, { exact: true }) });
   }
 }

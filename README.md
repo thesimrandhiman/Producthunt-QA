@@ -34,6 +34,9 @@ There are 8 API tests and 8 browser tests. When reading the results:
 
 - Cloudflare sometimes blocks the automated browser. Those tests are skipped with a reason, so
   check the skipped count before trusting a green run.
+- On GitHub's servers, Cloudflare blocked all 8 browser tests. The workflow fails when every
+  test is skipped, so a run that tested nothing doesn't look like a pass. On my computer, all 8
+  passed headless on December 20, 2026.
 - One browser test covers a known bug (F1) and is expected to fail. It shows a cross but counts
   as passed.
 - The API limit allows about five full runs every 15 minutes.

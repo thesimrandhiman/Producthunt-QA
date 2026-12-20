@@ -5,8 +5,8 @@ export class SignInWindow {
   private readonly window: Locator;
 
   constructor(private readonly page: Page) {
-    // The window has no dialog role, so use the site's own test attribute.
-    this.window = page.locator('[data-test="login-screen"]');
+    // The window has no dialog role, so use the site's own test ID.
+    this.window = page.getByTestId('login-screen');
     this.votePrompt = this.window.getByText('Sign up to vote');
   }
 

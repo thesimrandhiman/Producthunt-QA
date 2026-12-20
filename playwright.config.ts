@@ -14,6 +14,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     baseURL: 'https://www.producthunt.com',
+    // Product Hunt marks elements with data-test, not Playwright's default data-testid.
+    testIdAttribute: 'data-test',
     // Recorded for passing tests too, so reviewers can see each run in the HTML report.
     trace: 'on',
     screenshot: 'on',

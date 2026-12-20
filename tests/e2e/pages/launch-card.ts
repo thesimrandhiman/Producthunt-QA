@@ -17,7 +17,7 @@ export class LaunchCard {
     this.link = card.getByRole('link', { name: /^\d+\. / });
     // The tagline has no role or label, so find it by its place after the name.
     this.tagline = card.locator('span:has(> a[href^="/products/"]) + span');
-    this.voteButton = card.locator('[data-test="vote-button"]');
+    this.voteButton = card.getByTestId('vote-button');
   }
 
   /** The launch name without its rank, so "1. Floqer" becomes "Floqer". */

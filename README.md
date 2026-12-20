@@ -34,9 +34,6 @@ There are 8 API tests and 8 browser tests. When reading the results:
 
 - Cloudflare sometimes blocks the automated browser. Those tests are skipped with a reason, so
   check the skipped count before trusting a green run.
-- On GitHub's servers, Cloudflare blocked all 8 browser tests. The workflow fails when every
-  test is skipped, so a run that tested nothing doesn't look like a pass. On my computer, all 8
-  passed headless on December 20, 2026.
 - One browser test covers a known bug (F1) and is expected to fail. It shows a cross but counts
   as passed.
 - The API limit allows about five full runs every 15 minutes.
@@ -57,9 +54,22 @@ important:
 - Most tests use past launch days, because today's ranking keeps changing.
 - The leaderboard tests compare the website with the API instead of relying on fixed product
   names.
-- In CI, API tests run on every pull request and every push to `main`. Browser tests are
-  started by hand, because they visit a live site I don't own. Both need a `PRODUCT_HUNT_TOKEN`
-  repository secret.
+
+## CI
+
+API tests run on every pull request and every push to `main`. Browser tests are started by hand,
+because they visit a live site I don't own. Both need a `PRODUCT_HUNT_TOKEN` repository secret.
+
+The browser workflow can run in two places:
+
+| Runner | Result on December 20, 2026 |
+|---|---|
+| GitHub's servers | [All 8 skipped](https://github.com/thesimrandhiman/Producthunt-QA/actions/runs/50649317148), blocked by Cloudflare |
+| My computer, as a self-hosted runner | [All 8 passed](https://github.com/thesimrandhiman/Producthunt-QA/actions/runs/50650295911), headless |
+
+The workflow fails if every test is skipped, so a run that tested nothing doesn't look like a
+pass. The self-hosted runner is connected for one job at a time, because this repository is
+public. A team would use a CI machine the site trusts, or a staging site.
 
 ## Testing a live site
 

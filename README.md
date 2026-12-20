@@ -72,7 +72,7 @@ The workflow fails if every test is skipped, so a run that tested nothing doesn'
 pass. The self-hosted runner is connected for one job at a time, because this repository is
 public. A team would use a CI machine the site trusts, or a staging site.
 
-Each run keeps its report for 90 days, under **Artifacts** on the run page. To open a browser
+Reports are under **Artifacts** on the run page. New runs keep them for 90 days. To open a browser
 report, unzip it and run `bunx playwright show-report <folder>`.
 
 ## Testing a live site

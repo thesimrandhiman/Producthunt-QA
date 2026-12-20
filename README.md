@@ -66,10 +66,14 @@ The browser workflow can run in two places:
 |---|---|
 | GitHub's servers | [All 8 skipped](https://github.com/thesimrandhiman/Producthunt-QA/actions/runs/50649317148), blocked by Cloudflare |
 | My computer, as a self-hosted runner | [All 8 passed](https://github.com/thesimrandhiman/Producthunt-QA/actions/runs/50650295911), headless |
+| My computer, second run | [7 passed, 1 skipped](https://github.com/thesimrandhiman/Producthunt-QA/actions/runs/50652583795), blocked by Cloudflare |
 
 The workflow fails if every test is skipped, so a run that tested nothing doesn't look like a
 pass. The self-hosted runner is connected for one job at a time, because this repository is
 public. A team would use a CI machine the site trusts, or a staging site.
+
+Each run keeps its report for 90 days, under **Artifacts** on the run page. To open a browser
+report, unzip it and run `bunx playwright show-report <folder>`.
 
 ## Testing a live site
 

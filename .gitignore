@@ -44,3 +44,5 @@ playwright/.auth
 # Local tools
 .claude
 .playwright-mcp
+.playwright
+.playwright-cli

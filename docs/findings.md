@@ -33,6 +33,26 @@ views used a browser that did not identify itself as automated. I stopped using 
 main site once I noticed. Product Hunt's terms restrict scraping and automated processes,
 so the browser tests run in CI only when started manually.
 
+## Security assessment
+
+I found no way to read private data or act without a valid token. I only tested from the
+outside, with one read-only token.
+
+| Area | Result |
+|---|---|
+| Authentication | Missing and invalid tokens return 401 with `invalid_oauth_token` |
+| Personal data | The `User` type has no email field |
+| Denial of service | A very expensive nested query is rejected, and requests are rate-limited |
+| Error messages | Invalid input gives a clear error with no stack trace |
+| Schema introspection | Enabled, reasonable for a documented public API |
+| CORS | Any origin allowed, reasonable because a token is required |
+| Transport | HTTP redirects to HTTPS on the docs page, but HSTS is short (F6) |
+| Hidden vote counts | Possibly exposed by the API early in the day (see open questions) |
+
+**Not tested:** access between user accounts, write permissions and the OAuth login flow.
+These need test accounts and the owner's permission. I would start with access between
+accounts, because that is where a mistake would expose the most data.
+
 ## Findings
 
 ### F1. Upvote count goes up for logged-out visitors (Medium)
@@ -191,17 +211,10 @@ These need more evidence before they can be called bugs.
   daily ranking for 15 seconds, although the server had answered in under a second. Five
   repeat runs passed.
 
-## Checked with no issue found
+## Other checks with no issue found
 
 | Area | Result |
 |---|---|
-| Missing or invalid token | 401 with `invalid_oauth_token` |
-| Very expensive nested query | Rejected for exceeding the complexity limit |
-| Invalid date, cursor or field | Clear error, no stack trace |
 | Negative `first`, reversed date range | Empty list |
 | Posts dated in the future | None returned |
 | Leaderboard compared with the API | Same top five on 4 November 2025 |
-| Plain HTTP on the docs page | Redirects to HTTPS |
-| `User` type | No email field in the schema |
-| Schema introspection | Enabled, reasonable for a documented public API |
-| CORS | Any origin allowed, reasonable because a token is required |

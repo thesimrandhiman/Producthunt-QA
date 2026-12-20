@@ -8,18 +8,16 @@ test.describe('Homepage', () => {
     await new HomePage(page).open();
   });
 
-  test("opens the product page for today's top launch", async ({ page }) => {
-    const launch = new HomePage(page).launch(1);
-    const product = new ProductPage(page);
-    const name = await launch.name();
-    const tagline = await launch.tagline.innerText();
+  test("opens the product page for today's first launch", async ({ page }) => {
+    const home = new HomePage(page);
+    const name = await home.firstLaunchName();
+    const path = await home.firstLaunch.getAttribute('href');
 
-    await launch.link.click();
+    await home.firstLaunch.click();
 
+    await expect(page).toHaveURL((url) => url.pathname === path);
     // The page heading can differ, because one product can have several launches.
-    await expect(page).toHaveURL(ProductPage.url);
-    await expect(product.main).toContainText(name);
-    await expect(product.main).toContainText(tagline);
+    await expect(new ProductPage(page).main).toContainText(name);
   });
 
   test('finds a product through search', async ({ page }) => {

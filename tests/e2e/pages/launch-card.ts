@@ -1,19 +1,18 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** One launch in a ranked list, on the homepage or a leaderboard. */
+/** One launch on a leaderboard. */
 export class LaunchCard {
   readonly link: Locator;
   readonly tagline: Locator;
   readonly voteButton: Locator;
 
-  /** Ranks start from 1. The homepage repeats them for older days, so use the first match. */
+  /** Ranks start from 1. */
   constructor(page: Page, rank: number) {
     const rankedLink = page.getByRole('link', { name: new RegExp(`^${rank}\\. `) });
     const card = page
       .getByRole('main')
       .locator('section')
-      .filter({ has: rankedLink })
-      .first();
+      .filter({ has: rankedLink });
 
     this.link = card.getByRole('link', { name: /^\d+\. / });
     // The tagline has no role or label, so find it by its place after the name.
